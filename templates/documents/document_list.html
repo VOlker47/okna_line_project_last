@@ -1,0 +1,32 @@
+<h2>Список документов</h2>
+<h3>Текущий пользователь: {{ user.username }} | Роль: {{ user.userprofile.role }}</h3>
+<h3>Всего документов в базе: {{ documents|length }}</h3>
+<table border="1">
+  <tr>
+    <th>ID</th>
+    <th>Тип</th>
+    <th>Дата</th>
+    <th>Создан</th>
+    <th>Файл</th>
+    <th>Скачать</th>
+  </tr>
+  {% for doc in documents %}
+    <tr>
+      <td>{{ doc.id }}</td>
+      <td>{{ doc.get_doc_type_display }}</td>
+      <td>{{ doc.created_at|date:"d.m.Y H:i" }}</td>
+      <td>{{ doc.created_by.username }}</td>
+      <td>
+        {% if doc.file %}
+          <a href="{{ doc.file.url }}">Скачать</a>
+        {% else %}
+          Нет файла
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr>
+      <td colspan="5">Документов нет</td>
+    </tr>
+  {% endfor %}
+</table>

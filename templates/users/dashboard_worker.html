@@ -1,0 +1,7 @@
+<h2>Добро пожаловать, Складской Работник!</h2> <!-- заменяй заголовки под роли -->
+<ul>
+  <li><a href="{% url 'document_create' 'arrival' %}">Создать поступление товара</a></li>
+  <li><a href="{% url 'document_create' 'writeoff' %}">Создать списание товара</a></li>
+  <li><a href="{% url 'inventory_update' %}">Инвентаризация</a></li>
+</ul>
+<a href="{% url 'logout' %}">Выйти</a>

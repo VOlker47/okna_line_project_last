@@ -1,0 +1,23 @@
+<h2>Список товаров на складе</h2>
+
+<table border="1">
+  <tr>
+    <th>Название</th>
+    <th>Тип</th>
+    <th>Размер</th>
+    <th>Количество</th>
+  </tr>
+  {% for product in products %}
+    <tr>
+      <td>{{ product.name }}</td>
+      <td>{{ product.type }}</td>
+      <td>{{ product.size }}</td>
+      <td>{{ product.quantity }}</td>
+    </tr>
+  {% endfor %}
+</table>
+
+{% if user.userprofile.role == 'worker' %}
+  <a href="{% url 'product_add' %}">Добавить товар</a>
+  <a href="{% url 'inventory_update' %}">Инвентаризация</a>
+{% endif %}

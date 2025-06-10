@@ -1,0 +1,13 @@
+<h2>Подтвердите операцию "{{ doc_type|title }}"</h2>
+<p>Проверьте данные — это действие <b>нельзя отменить!</b></p>
+<form method="POST">
+    {% csrf_token %}
+    {{ doc_form.as_p }}
+    {{ formset.management_form }}
+    {% for form in formset %}
+        <hr>
+        {{ form.as_p }}
+    {% endfor %}
+    <button type="submit" name="confirm" value="1">Подтвердить</button>
+    <a href="{% url 'document_create' doc_type %}">Отмена</a>
+</form>

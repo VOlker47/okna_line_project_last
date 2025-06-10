@@ -1,0 +1,30 @@
+<h2>Создание документа: 
+  {% if doc_type == 'arrival' %}Поступление
+  {% elif doc_type == 'writeoff' %}Списание
+  {% elif doc_type == 'issue' %}Выдача
+  {% elif doc_type == 'inventory' %}Инвентаризация
+  {% else %}Документ{% endif %}
+</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ doc_form.management_form }}
+    {{ doc_form.doc_type }}
+    {{ formset.management_form }}
+    <table border="1">
+      <tr>
+        <th>Название товара</th>
+        <th>Количество</th>
+        <th>Комментарий</th>
+      </tr>
+      {% for form in formset %}
+        <tr>
+          <td>{{ form.product_name }}</td>
+          <td>{{ form.quantity }}</td>
+          <td>{{ form.note }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+    <button type="submit">Создать документ</button>
+</form>
+<a href="{% url 'document_list' %}">К списку документов</a>
