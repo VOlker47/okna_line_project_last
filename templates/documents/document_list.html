@@ -1,32 +1,105 @@
-<h2>Список документов</h2>
-<h3>Текущий пользователь: {{ user.username }} | Роль: {{ user.userprofile.role }}</h3>
-<h3>Всего документов в базе: {{ documents|length }}</h3>
-<table border="1">
-  <tr>
-    <th>ID</th>
-    <th>Тип</th>
-    <th>Дата</th>
-    <th>Создан</th>
-    <th>Файл</th>
-    <th>Скачать</th>
-  </tr>
-  {% for doc in documents %}
-    <tr>
-      <td>{{ doc.id }}</td>
-      <td>{{ doc.get_doc_type_display }}</td>
-      <td>{{ doc.created_at|date:"d.m.Y H:i" }}</td>
-      <td>{{ doc.created_by.username }}</td>
-      <td>
-        {% if doc.file %}
-          <a href="{{ doc.file.url }}">Скачать</a>
-        {% else %}
-          Нет файла
-        {% endif %}
-      </td>
-    </tr>
-  {% empty %}
-    <tr>
-      <td colspan="5">Документов нет</td>
-    </tr>
-  {% endfor %}
-</table>
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+{% endblock %}
+
+{% block title %}Документы{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg" style="background:#78B8F8;">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'dashboard' %}">
+      <img src="{% static 'img/logo.png' %}" alt="Логотип" style="height:40px;">
+    </a>
+    <span class="navbar-text ms-3 fw-bold" style="font-size:1.25rem;">Документы</span>
+    <div class="ms-auto d-flex align-items-center gap-4">
+      <span class="fw-bold" style="text-decoration: underline;">
+              Добро пожаловать,
+              {% if user.userprofile.role == 'director' %}Директор!
+              {% elif user.userprofile.role == 'manager' %}Менеджер!
+              {% elif user.userprofile.role == 'worker' %}Складской работник!
+              {% else %}Пользователь!
+              {% endif %}
+      </span>
+      <a href="{% url 'dashboard' %}" class="fw-bold" style="text-decoration: underline;">На главный экран</a>
+      <a href="{% url 'logout' %}" class="fw-bold" style="text-decoration: underline;">Выход</a>
+    </div>
+  </div>
+</nav>
+<div class="container mt-4">
+  <!-- поиск -->
+  <div class="d-flex justify-content-end mb-3">
+    <form method="get" class="w-25">
+      <div class="input-group">
+        <input type="text" name="q" value="{{ q|default_if_none:'' }}" class="form-control" placeholder="Поиск">
+        <button type="submit" class="btn btn-outline-secondary" style="background:transparent; border:none; opacity:0.5; filter:grayscale(100%);">
+          <i class="bi bi-search" style="font-size:1.2rem; color:#000;"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+  <!-- таблица -->
+  <div class="table-responsive">
+    <table class="table align-middle text-center" style="background:#c3e1fb; border-radius:12px; overflow:hidden;">
+      <thead style="background:#b3dbfa;">
+        <tr>
+          <th>Документ</th>
+          <th>Дата</th>
+          <th>Скачать</th>
+          <th style="width:60px;">Удалить</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+          <tr>
+            <td>{{ doc.get_doc_type_display }}</td>
+            <td>{{ doc.created_at|date:"d.m.Y" }}</td>
+            <td class="d-flex justify-content-center align-items-center">
+              {% if doc.file %}
+                <a href="{{ doc.file.url }}" class="btn btn-outline-secondary btn-sm btn-center" style="width:36px; height:36px; font-size:18px; border-radius:6px; opacity:0.7; 
+                  filter:grayscale(100%);">
+                  <i class="bi bi-cloud-arrow-down"></i>
+                </a>
+              {% else %}
+                Нет файла
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{% url 'document_delete' doc.id %}" onsubmit="return confirm('Удалить этот документ?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm btn-center" style="width:32px; height:32px; font-size:18px; border-radius:6px;">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="3">Документов нет</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<style>
+.btn-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.table th, .table td {
+    vertical-align: middle;
+    background: #c3e1fb !important;
+    border: 1px solid #abcbe8 !important;
+}
+.table th {
+    background: #b3dbfa !important;
+    font-size: 20px;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

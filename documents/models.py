@@ -22,7 +22,8 @@ class DocumentItem(models.Model):
     document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name='items')
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.IntegerField()
-    note = models.TextField(blank=True)
+    characteristics = models.CharField(max_length=100, blank=True, null=True)
+    size = models.CharField('Размер', max_length=100, blank=True, null=True)
 
     def __str__(self):
         return f"{self.product.name} — {self.quantity}"

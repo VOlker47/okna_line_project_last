@@ -1,7 +1,54 @@
-<h2>Добро пожаловать, Складской Работник!</h2> <!-- заменяй заголовки под роли -->
-<ul>
-  <li><a href="{% url 'document_create' 'arrival' %}">Создать поступление товара</a></li>
-  <li><a href="{% url 'document_create' 'writeoff' %}">Создать списание товара</a></li>
-  <li><a href="{% url 'inventory_update' %}">Инвентаризация</a></li>
-</ul>
-<a href="{% url 'logout' %}">Выйти</a>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Главная — Кладовщик{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg" style="background:#78B8F8;">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <img src="{% static 'img/logo.png' %}" alt="Логотип" style="height:40px;">
+        </a>
+        <div class="ms-auto d-flex align-items-center gap-4">
+            <span class="fw-bold" style="text-decoration: underline;">
+              Добро пожаловать,
+              {% if user.userprofile.role == 'director' %}Директор!
+              {% elif user.userprofile.role == 'manager' %}Менеджер!
+              {% elif user.userprofile.role == 'worker' %}Складской работник!
+              {% else %}Пользователь!
+              {% endif %}
+            </span>
+            <a href="{% url 'logout' %}" class="fw-bold" style="text-decoration: underline;">Выход</a>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid" style="min-height:80vh; display:flex; flex-direction:column; justify-content:center;">
+    <div class="row justify-content-center align-items-center" style="min-height:60vh;">
+        <div class="col-lg-6 col-md-8 d-flex flex-column gap-5">
+            <a href="{% url 'document_create' 'arrival' %}" class="btn btn-blue worker-btn fw-bold">ПОСТУПЛЕНИЕ</a>
+            <a href="{% url 'document_create' 'inventory' %}" class="btn btn-blue worker-btn fw-bold">ИНВЕНТАРИЗАЦИЯ</a>
+            <a href="{% url 'document_create' 'writeoff' %}" class="btn btn-blue worker-btn fw-bold">СПИСАНИЕ</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-blue.worker-btn {
+    background: #78B8F8;
+    color: #001028;
+    border: 1.5px solid #3c70c2;
+    border-radius: 28px;
+    padding: 20px 0;
+    font-size: 2rem;
+    transition: 0.2s;
+    box-shadow: 0 2px 8px #0001;
+    width: 100%;
+    margin: 0 auto;
+}
+.btn-blue.worker-btn:hover {
+    background: #b3dbfa;
+    color: #143a6a;
+    border: 1.5px solid #143a6a;
+}
+</style>
+{% endblock %}

@@ -4,7 +4,7 @@ from .models import Product
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ['name', 'type', 'characteristics', 'size', 'quantity']
+        fields = ['name', 'characteristics', 'size', 'quantity']
 
 class InventoryForm(forms.ModelForm):
     class Meta:

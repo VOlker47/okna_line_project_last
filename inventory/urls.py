@@ -5,4 +5,6 @@ urlpatterns = [
     path('', views.product_list, name='product_list'),
     path('add/', views.product_add, name='product_add'),
     path('inventory_update/', views.inventory_update, name='inventory_update'),
+    path('decrement/<int:pk>/', views.product_decrement, name='product_decrement'),
+    path('delete/<int:pk>/', views.product_delete, name='product_delete'),
 ]

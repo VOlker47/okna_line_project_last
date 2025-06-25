@@ -1,30 +1,190 @@
-<h2>Создание документа: 
-  {% if doc_type == 'arrival' %}Поступление
-  {% elif doc_type == 'writeoff' %}Списание
-  {% elif doc_type == 'issue' %}Выдача
-  {% elif doc_type == 'inventory' %}Инвентаризация
-  {% else %}Документ{% endif %}
-</h2>
+{% extends "base.html" %}
+{% load static %}
 
-<form method="POST">
-    {% csrf_token %}
-    {{ doc_form.management_form }}
-    {{ doc_form.doc_type }}
-    {{ formset.management_form }}
-    <table border="1">
-      <tr>
-        <th>Название товара</th>
-        <th>Количество</th>
-        <th>Комментарий</th>
-      </tr>
-      {% for form in formset %}
-        <tr>
-          <td>{{ form.product_name }}</td>
-          <td>{{ form.quantity }}</td>
-          <td>{{ form.note }}</td>
-        </tr>
-      {% endfor %}
-    </table>
-    <button type="submit">Создать документ</button>
-</form>
-<a href="{% url 'document_list' %}">К списку документов</a>
+{% block title %}Создание документа{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg" style="background:#78B8F8;">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="{% url 'dashboard' %}">
+            <img src="{% static 'img/logo.png' %}" alt="Логотип" style="height:40px;">
+        </a>
+        <span class="navbar-text ms-2 fw-bold">
+          {% if doc_type == 'arrival' %}Поступление
+          {% elif doc_type == 'writeoff' %}Списание
+          {% elif doc_type == 'issue' %}Выдача
+          {% elif doc_type == 'inventory' %}Инвентаризация
+          {% else %}Документ{% endif %}
+        </span>
+        <div class="ms-auto d-flex align-items-center gap-4">
+            <span class="fw-bold" style="text-decoration: underline;">
+              Добро пожаловать,
+              {% if user.userprofile.role == 'director' %}Директор!
+              {% elif user.userprofile.role == 'manager' %}Менеджер!
+              {% elif user.userprofile.role == 'worker' %}Складской работник!
+              {% else %}Пользователь!
+              {% endif %}
+            </span>
+            <a href="{% url 'logout' %}" class="fw-bold">Выход</a>
+        </div>
+    </div>
+</nav>
+<div class="container mt-4">
+    <form method="POST" id="docForm">
+        {% csrf_token %}
+        {{ doc_form.management_form }}
+        {{ doc_form.doc_type }}
+        {{ formset.management_form }}
+        <div class="row justify-content-center">
+            <div class="col-lg-12">
+                <div class="table-responsive" style="position: relative;">
+                    <table class="table text-center align-middle table-bordered" style="background:#c3e1fb; border-radius:20px; overflow:hidden;">
+                        <thead style="background:#b3dbfa;">
+                            <tr>
+                                <th style="width:56px;"></th>
+                                <th>Название товара</th>
+                                <th>Характеристика</th>
+                                <th>Размер</th>
+                                <th>Количество</th>
+                                <th style="width:50px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="formset-body">
+                            {% for form in formset %}
+                                <tr>
+                                    <td class="add-btn-td" style="vertical-align: middle;">
+                                        <!-- Кнопка "+" будет только у последней строки (JS покажет/скроет) -->
+                                        <button type="button" class="btn btn-blue add-row btn-center" style="width:32px; height:32px; font-size:20px; border-radius:10px; 
+                                            margin:0 auto; display: none;">
+                                          +
+                                        </button>
+                                    </td>
+                                    <td>{{ form.product_name }}</td>
+                                    <td>{{ form.characteristics }}</td>
+                                    <td>{{ form.size }}</td>
+                                    <td>
+                                        {{ form.quantity }}
+                                        {% if form.errors.quantity %}
+                                            <div class="text-danger small">{{ form.errors.quantity.0 }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                        <button type="button" class="btn btn-outline-danger btn-sm remove-row btn-center" style="width:32px; height:32px; font-size:20px; 
+                                            border-radius:8px;">
+                                          ×
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4 d-flex justify-content-center gap-3">
+                  <button type="submit" name="save_to_db" value="1" class="btn btn-blue px-5 py-2">Создать документ</button>
+                  <a href="{% url 'dashboard' %}" class="btn btn-blue px-5 py-2 flex-fill" style="font-size:20px; min-width:210px;">На главный экран</a>
+                </div>
+            </div>
+        </div>
+    </form>
+    {% if success %}
+    <div class="alert alert-success mt-3" id="success-msg" style="position: fixed; top: 80px; right: 50px; min-width:220px; z-index: 1000; opacity: 0.95;">
+        Документ успешно создан!
+    </div>
+    <script>
+        setTimeout(function(){
+        var el = document.getElementById('success-msg');
+        if (el) el.style.display = "none";
+        }, 3500);
+    </script>
+    {% endif %}
+</div>
+
+<style>
+.btn-blue {
+    background: #78B8F8;
+    color: #001028;
+    border: 1px solid #3c70c2;
+    font-weight: bold;
+    border-radius: 10px;
+    transition: 0.2s;
+}
+.btn-blue:hover {
+    background: #b3dbfa;
+    color: #143a6a;
+    border: 1px solid #143a6a;
+}
+.btn-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+.table th, .table td {
+    vertical-align: middle;
+    background: #c3e1fb !important;
+    border: 1px solid #abcbe8 !important;
+}
+.table th {
+    background: #b3dbfa !important;
+    font-size: 20px;
+    font-weight: bold;
+}
+input[type="text"], input[type="number"] {
+    border-radius: 12px !important;
+    border: 1.5px solid #abcbe8;
+    padding: 5px 12px;
+    background: #fff;
+    margin-bottom: 0;
+    width: 100%;
+}
+.add-btn-td { text-align: center; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const formsetBody = document.getElementById('formset-body');
+    const totalForms = document.querySelector('input[name$="TOTAL_FORMS"]');
+
+    // Показать "+" только у последней строки
+    function updateAddButtons() {
+        const rows = formsetBody.querySelectorAll('tr');
+        rows.forEach((row, idx) => {
+            const addBtn = row.querySelector('.add-row');
+            if (addBtn) addBtn.style.display = (idx === rows.length - 1) ? 'inline-block' : 'none';
+        });
+    }
+    updateAddButtons();
+
+    // Добавить строку
+    formsetBody.addEventListener('click', function (e) {
+        if (e.target.classList.contains('add-row')) {
+            const rows = formsetBody.querySelectorAll('tr');
+            const lastRow = rows[rows.length - 1];
+            const newRow = lastRow.cloneNode(true);
+            // Очистить значения
+            newRow.querySelectorAll('input').forEach(el => el.value = '');
+            totalForms.value = parseInt(totalForms.value) + 1;
+            // Перенумеровать
+            const formNum = totalForms.value - 1;
+            newRow.querySelectorAll('input,select,textarea').forEach(function (input) {
+                if (input.name) input.name = input.name.replace(/\d+/, formNum);
+                if (input.id) input.id = input.id.replace(/\d+/, formNum);
+            });
+            formsetBody.appendChild(newRow);
+            updateAddButtons();
+        }
+        // Удалить строку
+        if (e.target.classList.contains('remove-row')) {
+            const rows = formsetBody.querySelectorAll('tr');
+            if (rows.length > 1) {
+                e.target.closest('tr').remove();
+                totalForms.value = parseInt(totalForms.value) - 1;
+                updateAddButtons();
+            }
+        }
+    });
+
+    updateAddButtons();
+});
+</script>
+{% endblock %}

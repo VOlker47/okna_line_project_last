@@ -1,8 +1,22 @@
-<h2>Вход</h2>
-<form method="POST">
-  {% csrf_token %}
-  <input type="text" name="username" placeholder="Логин">
-  <input type="password" name="password" placeholder="Пароль">
-  <button type="submit">Войти</button>
-</form>
-<a href="{% url 'register' %}">Регистрация</a>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Вход | Окна Лайн{% endblock %}
+
+{% block content %}
+    <div style="height:80px; background:#78B8F8"></div>
+    <img src="{% static 'img/logo.png' %}" class="logo-img" alt="Логотип Окна Лайн">
+    <div class="register-card">
+        <div class="register-title">ВХОД</div>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" class="form-control input-style" placeholder="Логин" required>
+            <input type="password" name="password" class="form-control input-style" placeholder="Пароль" required>
+            <button type="submit" class="btn btn-blue">ВОЙТИ</button>
+        </form>
+        <div class="text-center mt-3">
+          <a href="{% url 'register' %}" class="btn btn-blue" style="width:100%; display:block;">ЗАРЕГИСТРИРОВАТЬСЯ</a>
+        </div>
+    </div>
+{% endblock %}
+

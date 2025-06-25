@@ -1,23 +1,122 @@
-<h2>Список товаров на складе</h2>
+{% extends "base.html" %}
+{% load static %}
 
-<table border="1">
-  <tr>
-    <th>Название</th>
-    <th>Тип</th>
-    <th>Размер</th>
-    <th>Количество</th>
-  </tr>
-  {% for product in products %}
-    <tr>
-      <td>{{ product.name }}</td>
-      <td>{{ product.type }}</td>
-      <td>{{ product.size }}</td>
-      <td>{{ product.quantity }}</td>
-    </tr>
-  {% endfor %}
-</table>
+{% block extra_head %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+{% endblock %}
 
-{% if user.userprofile.role == 'worker' %}
-  <a href="{% url 'product_add' %}">Добавить товар</a>
-  <a href="{% url 'inventory_update' %}">Инвентаризация</a>
-{% endif %}
+{% block title %}Содержимое склада{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg" style="background:#78B8F8;">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="{% url 'dashboard' %}">
+      <img src="{% static 'img/logo.png' %}" alt="Логотип Окна Лайн" style="height:40px;">
+      <span class="ms-3 fw-bold" style="font-size:1.25rem;">Содержимое склада</span>
+    </a>
+    <div class="ms-auto d-flex align-items-center gap-4">
+      <span class="fw-bold" style="text-decoration: underline;">
+              Добро пожаловать,
+              {% if user.userprofile.role == 'director' %}Директор!
+              {% elif user.userprofile.role == 'manager' %}Менеджер!
+              {% elif user.userprofile.role == 'worker' %}Складской работник!
+              {% else %}Пользователь!
+              {% endif %}
+      </span>
+      <a href="{% url 'dashboard' %}" class="fw-bold" style="text-decoration: underline;">На главный экран</a>
+      <a href="{% url 'logout' %}" class="fw-bold" style="text-decoration: underline;">Выход</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <!-- Поиск над таблицей, справа -->
+  <div class="d-flex justify-content-end mb-3">
+    <form method="get" class="position-relative" style="width:300px;">
+      <input type="text" name="q" value="{{ q|default_if_none:'' }}" class="form-control ps-3 pe-5" placeholder="Поиск" style="border-radius:20px; height:44px;" />
+      <i class="bi bi-search position-absolute" style="top:50%; right:16px; transform:translateY(-50%); font-size:1.2rem; color:#000; opacity:0.5; pointer-events:none;"></i>
+    </form>
+  </div>
+
+  <!-- Таблица -->
+  <div class="table-responsive">
+    <table class="table align-middle text-center"
+           style="background:#c3e1fb; border-radius:12px; overflow:hidden;">
+      <thead style="background:#b3dbfa;">
+        <tr>
+          <th>Товар</th>
+          <th>Характеристика</th>
+          <th>Размер</th>
+          <th>Кол-во</th>
+          <th style="width:100px;">Удалить</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td>{{ product.name }}</td>
+          <td>{{ product.characteristics }}</td>
+          <td>{{ product.size }}</td>
+          <td>{{ product.quantity }}</td>
+          <td>
+            {% if product.quantity == 0 %}
+            <form method="post" action="{% url 'product_delete' product.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm btn-center" style="width:32px; height:32px; font-size:18px; border-radius:6px;" 
+                title="Удалить товар полностью" onclick="return confirm('Удалить товар полностью?');">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'product_decrement' product.id %}" class="d-flex align-items-center justify-content-center gap-1">
+              {% csrf_token %}
+              <input type="number" name="decrement_qty" min="1" max="{{ product.quantity }}" value="1" class="form-control form-control-sm" 
+                style="width:60px; border-radius:6px; border:1px solid #abcbe8;">
+              <button type="submit" class="btn btn-outline-danger btn-sm btn-center" style="width:32px; height:32px; font-size:18px; border-radius:6px;">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">Товаров нет</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+.btn-blue {
+  background: #78B8F8;
+  color: #001028;
+  border: 1px solid #3c70c2;
+  font-weight: bold;
+  transition: .2s;
+}
+.btn-blue:hover {
+  background: #b3dbfa;
+  color: #143a6a;
+  border: 1px solid #143a6a;
+}
+.btn-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.table th, .table td {
+    vertical-align: middle;
+    background: #c3e1fb !important;
+    border: 1px solid #abcbe8 !important;
+}
+.table th {
+    background: #b3dbfa !important;
+    font-size: 20px;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

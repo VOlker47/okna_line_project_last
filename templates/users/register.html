@@ -1,7 +1,55 @@
-<h2>Регистрация</h2>
-<form method="POST">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Зарегистрироваться</button>
-</form>
-<a href="{% url 'login' %}">Вход</a>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Регистрация | Окна Лайн{% endblock %}
+
+{% block content %}
+  <div style="height:80px; background:#78B8F8"></div>
+    <img src="{% static 'img/logo.png' %}" class="logo-img" alt="Логотип Окна Лайн">
+    <div class="register-card">
+        <div class="register-title">РЕГИСТРАЦИЯ</div>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+              {{ form.first_name }}
+              {% if form.first_name.errors %}
+                <div class="text-danger small">{{ form.first_name.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.last_name }}
+              {% if form.last_name.errors %}
+                <div class="text-danger small">{{ form.last_name.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.username }}
+              {% if form.username.errors %}
+                <div class="text-danger small">{{ form.username.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.password1 }}
+              {% if form.password1.errors %}
+                <div class="text-danger small">{{ form.password1.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.password2 }}
+              {% if form.password2.errors %}
+                <div class="text-danger small">{{ form.password2.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.role }}
+              {% if form.role.errors %}
+                <div class="text-danger small">{{ form.role.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="text-center mt-3">
+              <a href="{% url 'login' %}" class="btn btn-blue" style="width:100%; display:block;">ВХОД</a>
+            </div>
+            <button type="submit" class="btn btn-blue">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+        </form>
+    </div>
+{% endblock %}
